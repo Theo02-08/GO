@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Integra+Edu</title>
+  <style>
+    :root{
+      --c1:#09b6b6; /* turquesa */
+      --c1d:#079393;
+      --ink:#111827;
+      --muted:#6b7280;
+      --line:#e5e7eb;
+      --bg:#f8fafc;
+      --ok:#16a34a; --err:#ef4444;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:#fff}
+    header{background:var(--c1);color:#fff;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+    header h1{margin:0;font-size:20px;display:flex;gap:10px;align-items:center}
+    .badge{padding:3px 8px;border-radius:999px;background:#fff2;color:#fff;border:1px solid #ffffff44;font-size:12px}
+    .wrap{max-width:1040px;margin:24px auto;padding:0 16px}
+    .card{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 1px 3px rgba(0,0,0,.06);padding:16px;margin:14px 0}
+    .row{display:flex;gap:12px;flex-wrap:wrap}
+    .col{flex:1 1 280px}
+    label{display:block;font-size:13px;color:#374151;margin-bottom:6px}
+    input[type=text],input[type=email],input[type=password],select,textarea{
+      width:100%;padding:10px;border:1px solid #d1d5db;border-radius:10px;background:#fff;outline:none
+    }
+    textarea{min-height:90px}
+    .btn{border:0;border-radius:10px;padding:10px 14px;background:var(--c1);color:#fff;cursor:pointer}
+    .btn:hover{background:var(--c1d)}
+    .btn.ghost{background:#fff;color:var(--c1);border:1px solid var(--c1)}
+    .btn.red{background:#ef4444}
+    nav.tabs{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 10px}
+    nav.tabs button{background:#f3f4f6;border:1px solid var(--line);border-radius:10px;padding:8px 12px;cursor:pointer}
+    nav.tabs button.active{background:var(--c1);color:#fff;border-color:var(--c1)}
+    .hidden{display:none!important}
+    .muted{color:var(--muted)}
+    .question{border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0;background:#fcfdff}
+    .feedback{margin-top:8px;font-size:14px}
+    footer{padding:30px 0;color:var(--muted);text-align:center}
+    img.preview{max-width:100%;border-radius:8px;display:none;margin-top:6px}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🎓 Integra+Edu <span class="badge">UPFX</span></h1>
+    <div id="userBox" class="muted">Não autenticado</div>
+  </header>
+
+  <div class="wrap">
+
+    <!-- Abas -->
+    <nav class="tabs" id="topTabs">
+      <button data-tab="tab-login" class="active">Entrar / Cadastro</button>
+      <button data-tab="tab-perguntas">Perguntas (Aluno)</button>
+      <button data-tab="tab-admin">Painel do Administrador</button>
+    </nav>
+
+    <!-- Login / Cadastro -->
+    <section id="tab-login" class="card">
+      <div class="row">
+        <div class="col">
+          <h3>Entrar</h3>
+          <form id="loginForm">
+            <label for="email">E-mail</label>
+            <input type="email" id="email" placeholder="exemplo@email.com" required/>
+            <label for="password">Senha</label>
+            <input type="password" id="password" placeholder="••••••••" required/>
+            <div class="row" style="margin-top:12px">
+              <button class="btn" type="submit">Entrar</button>
+              <button id="logoutBtn" class="btn ghost" type="button">Sair</button>
+            </div>
+            <p class="muted" style="margin-top:8px">Admin padrão: <b>admin@example.com</b> / <b>admin123</b></p>
+          </form>
+        </div>
+        <div class="col">
+          <h3>Criar conta</h3>
+          <form id="registerForm">
+            <label for="register-email">E-mail</label>
+            <input type="email" id="register-email" required/>
+            <label for="register-password">Senha</label>
+            <input type="password" id="register-password" required/>
+            <label for="register-confirm-password">Confirmar senha</label>
+            <input type="password" id="register-confirm-password" required/>
+            <div style="margin-top:12px"><button class="btn" type="submit">Cadastrar</button></div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- Perguntas (Aluno) -->
+    <section id="tab-perguntas" class="card hidden">
+      <div class="row" style="align-items:center">
+        <h3 style="margin:0">Questões Disponíveis</h3>
+        <span class="muted" id="questionsCount"></span>
+      </div>
+      <div id="student-questions"></div>
+    </section>
+
+    <!-- Admin -->
+    <section id="tab-admin" class="card hidden">
+      <h3>Gerenciar Perguntas</h3>
+      <div class="muted" id="adminHint">Apenas administradores podem adicionar questões.</div>
+      <form id="question-form" class="card">
+        <div class="row">
+          <div class="col">
+            <label>Matéria</label><input type="text" id="modal-subject" placeholder="Matemática"/>
+          </div>
+          <div class="col">
+            <label>Tópico</label><input type="text" id="modal-topic" placeholder="Adição"/>
+          </div>
+          <div class="col">
+            <label>Dificuldade</label>
+            <select id="modal-difficulty">
+              <option value="Fácil">Fácil</option>
+              <option value="Médio">Médio</option>
+              <option value="Difícil">Difícil</option>
+            </select>
+          </div>
+        </div>
+
+        <label>Pergunta</label>
+        <textarea id="modal-question-text" placeholder="Ex.: Quanto é 2 + 2?"></textarea>
+
+        <div class="row">
+          <div class="col">
+            <label>Opção A</label><input type="text" class="opt" placeholder="Ex.: 2">
+          </div>
+          <div class="col">
+            <label>Opção B</label><input type="text" class="opt" placeholder="Ex.: 3">
+          </div>
+          <div class="col">
+            <label>Opção C</label><input type="text" class="opt" placeholder="Ex.: 4">
+          </div>
+          <div class="col">
+            <label>Opção D</label><input type="text" class="opt" placeholder="Ex.: 5">
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col">
+            <label>Resposta correta (índice: 0=A, 1=B, 2=C, 3=D)</label>
+            <input type="text" id="modal-correct-answer" placeholder="2">
+          </div>
+          <div class="col">
+            <label>Justificativa (opcional)</label>
+            <input type="text" id="modal-explanation" placeholder="Porque 2+2 = 4">
+          </div>
+          <div class="col">
+            <label>Imagem (opcional)</label>
+            <input type="file" id="modal-image" accept="image/*">
+            <img id="imgPreview" class="preview" alt="Prévia da imagem" />
+          </div>
+        </div>
+
+        <div style="margin-top:12px">
+          <button class="btn" id="btnSaveQuestion" type="submit">Adicionar pergunta</button>
+        </div>
+      </form>
+
+      <div class="card">
+        <h4>Perguntas já salvas</h4>
+        <div id="admin-questions"></div>
+      </div>
+    </section>
+
+    <footer class="muted">Integra+Edu © 2025</footer>
+  </div>
+
+  <!-- Firebase v10 (App/Auth/RTDB) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-auth.js";
+    import { getDatabase, ref, push, set, onValue, remove, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-database.js";
+
+    // Config confirmada
+    const firebaseConfig = {
+      apiKey: "AIzaSyDCYYjs9oOhjEVub_LQOx-N7nH1bc8nPoo",
+      authDomain: "integra-edu.firebaseapp.com",
+      databaseURL: "https://integra-edu-default-rtdb.firebaseio.com",
+      projectId: "integra-edu",
+      storageBucket: "integra-edu.firebasestorage.app",
+      messagingSenderId: "356173349612",
+      appId: "1:356173349612:web:52d8bc117e3acad1ad9bc9",
+      measurementId: "G-SPN29GT7HC"
+    };
+
+    // Inicialização única
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+
+    // Utilidades
+    const $ = s => document.querySelector(s);
+    const $$ = s => Array.from(document.querySelectorAll(s));
+    const isAdmin = (email) => (email||"").toLowerCase()==="admin@example.com";
+    const setTab = id => {
+      $$("#topTabs button").forEach(b=>b.classList.toggle("active", b.dataset.tab===id));
+      ["tab-login","tab-perguntas","tab-admin"].forEach(t => $("#"+t).classList.toggle("hidden", t!==id));
+    };
+
+    // Tabs
+    $$("#topTabs button").forEach(btn => btn.addEventListener("click", () => setTab(btn.dataset.tab)));
+
+    // Login / Cadastro / Logout
+    $("#loginForm").addEventListener("submit", async (e)=>{
+      e.preventDefault();
+      const email=$("#email").value.trim(), pass=$("#password").value;
+      try{ await signInWithEmailAndPassword(auth,email,pass); }catch(e){ alert("Falha no login"); console.error(e); }
+    });
+    $("#registerForm").addEventListener("submit", async (e)=>{
+      e.preventDefault();
+      const email=$("#register-email").value.trim(), p1=$("#register-password").value, p2=$("#register-confirm-password").value;
+      if(p1!==p2){ alert("Senhas não coincidem"); return; }
+      try{ await createUserWithEmailAndPassword(auth,email,p1); alert("Conta criada!"); }catch(e){ alert("Erro ao criar conta"); console.error(e); }
+    });
+    $("#logoutBtn").addEventListener("click", async ()=>{ try{ await signOut(auth); }catch(e){ console.error(e);} });
+
+    // Prévia de imagem
+    $("#modal-image").addEventListener("change", (e)=>{
+      const f=e.target.files[0]; const img=$("#imgPreview");
+      if(!f){ img.style.display="none"; img.removeAttribute("src"); return; }
+      const r=new FileReader(); r.onload=ev=>{ img.src=ev.target.result; img.style.display="block"; }; r.readAsDataURL(f);
+    });
+
+    // Salvar pergunta (Admin)
+    async function saveQuestion(){
+      const text = $("#modal-question-text").value.trim();
+      const options = $$(".opt").map(i=>i.value.trim()).filter(Boolean);
+      const correctIndex = parseInt($("#modal-correct-answer").value);
+      const justification = $("#modal-explanation").value.trim();
+      const subject = $("#modal-subject").value.trim();
+      const topic = $("#modal-topic").value.trim();
+      const difficulty = $("#modal-difficulty").value;
+
+      if(!text || options.length<2 || isNaN(correctIndex) || correctIndex<0 || correctIndex>=options.length){
+        alert("Preencha a pergunta, 2+ opções e um índice correto válido."); return;
+      }
+
+      let imageBase64="";
+      const f=$("#modal-image").files[0];
+      if(f){
+        imageBase64 = await new Promise((resolve,reject)=>{
+          const r=new FileReader(); r.onload=e=>resolve(e.target.result); r.onerror=reject; r.readAsDataURL(f);
+        });
+      }
+
+      const node = push(ref(db,"/questions"));
+      await set(node, {
+        text, options, correct: options[correctIndex],
+        justification, subject, topic, difficulty,
+        imageBase64, createdAt: serverTimestamp()
+      });
+
+      $("#modal-question-text").value="";
+      $$(".opt").forEach(i=>i.value="");
+      $("#modal-correct-answer").value="";
+      $("#modal-explanation").value="";
+      $("#modal-image").value="";
+      $("#imgPreview").style.display="none";
+      alert("Pergunta adicionada!");
+    }
+
+    $("#question-form").addEventListener("submit", async (e)=>{
+      e.preventDefault();
+      const u=auth.currentUser;
+      if(!u || !isAdmin(u.email)){ alert("Apenas administradores podem adicionar."); return; }
+      try{ await saveQuestion(); }catch(err){ console.error(err); alert("Erro ao salvar pergunta."); }
+    });
+
+    // Admin: listar e apagar
+    function renderAdminList(obj){
+      const host=$("#admin-questions"); host.innerHTML="";
+      const entries=Object.entries(obj||{});
+      if(!entries.length){ host.innerHTML="<p class='muted'>Sem perguntas ainda.</p>"; return; }
+      entries.reverse().forEach(([id,q])=>{
+        const div=document.createElement("div");
+        div.className="question";
+        div.innerHTML=`
+          <div><b>${q.text||"(sem texto)"}</b></div>
+          <div class="muted">Matéria: ${q.subject||"-"} • Tópico: ${q.topic||"-"} • Dificuldade: ${q.difficulty||"-"}</div>
+          ${q.imageBase64?`<div style="margin:.4rem 0"><img src="${q.imageBase64}" style="max-width:220px;border-radius:8px"></div>`:""}
+          <div class="muted">Opções: ${ (q.options||[]).map((o,i)=>`${String.fromCharCode(65+i)}) ${o}`).join(" • ") }</div>
+          <div class="muted">Correta: <b>${q.correct||"-"}</b></div>
+          <div class="row" style="margin-top:8px">
+            <button class="btn red" data-del="${id}">Excluir</button>
+          </div>`;
+        host.appendChild(div);
+      });
+      host.querySelectorAll("[data-del]").forEach(btn=>{
+        btn.onclick=async()=>{
+          const id=btn.getAttribute("data-del");
+          if(confirm("Excluir esta pergunta?")){ await remove(ref(db,"/questions/"+id)); }
+        };
+      });
+    }
+
+    // Aluno: render em tempo real + respostas
+    function renderStudentList(obj){
+      const host=$("#student-questions"); host.innerHTML="";
+      const arr=Object.entries(obj||{});
+      $("#questionsCount").textContent = arr.length? `${arr.length} questão(ões)` : "Sem questões publicadas";
+      if(!arr.length){ host.innerHTML="<p class='muted'>Nenhuma pergunta disponível.</p>"; return; }
+
+      arr.reverse().forEach(([id,q])=>{
+        const c=document.createElement("div"); c.className="question";
+        const opts=(q.options||[]).map((opt,i)=>`
+          <label style="display:flex;gap:8px;align-items:center;margin:.3rem 0">
+            <input type="radio" name="ans_${id}" value="${opt}">
+            <span>${String.fromCharCode(65+i)}) ${opt}</span>
+          </label>`).join("");
+        c.innerHTML=`
+          <div style="font-weight:700">${q.text||"(sem texto)"}</div>
+          ${q.imageBase64?`<div style="margin:.5rem 0"><img src="${q.imageBase64}" style="max-width:100%;border-radius:8px"></div>`:""}
+          <div>${opts}</div>
+          <button class="btn" data-send="${id}">Responder</button>
+          <div class="feedback" id="fb_${id}"></div>`;
+        host.appendChild(c);
+      });
+
+      host.querySelectorAll("[data-send]").forEach(btn=>{
+        btn.onclick = async () => {
+          const id=btn.getAttribute("data-send");
+          const chosen=(host.querySelector(`input[name="ans_${id}"]:checked`)||{}).value;
+          const q=obj[id]||{};
+          const fb=$("#fb_"+id);
+          if(!chosen){ fb.innerHTML="<span style='color:var(--err)'>Selecione uma opção.</span>"; return; }
+          const isCorrect = chosen === (q.correct||"");
+          const uid = (auth.currentUser&&auth.currentUser.uid) || "anon";
+          await set(ref(db, `/responses/${uid}/${id}`), {
+            answer: chosen, isCorrect, answeredAt: serverTimestamp()
+          });
+          fb.innerHTML = isCorrect
+            ? `<span style="color:var(--ok)">✅ Correto!</span> ${q.justification?`<div class='muted'>${q.justification}</div>`:""}`
+            : `<span style="color:var(--err)">❌ Incorreto.</span> <div class='muted'>Correta: <b>${q.correct||"-"}</b>${q.justification?` • ${q.justification}`:""}</div>`;
+        };
+      });
+    }
+
+    // Listener em tempo real
+    function startRealtime(){
+      onValue(ref(db,"/questions"), (snap)=>{
+        const data = snap.val() || {};
+        renderStudentList(data);
+        const u=auth.currentUser;
+        if(u && isAdmin(u.email)) renderAdminList(data);
+      });
+    }
+
+    // Auth -> UI
+    onAuthStateChanged(auth, (u)=>{
+      $("#userBox").textContent = u ? `${u.email}` : "Não autenticado";
+      $("#tab-admin").classList.toggle("hidden", !(u && isAdmin(u.email)));
+      if(!u) setTab("tab-login"); else setTab("tab-perguntas");
+      startRealtime();
+    });
+
+    // Começa no login
+    setTab("tab-login");
+  </script>
+</body>
+</html>
